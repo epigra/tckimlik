@@ -1,64 +1,49 @@
 <?php
 
-namespace Epigra\Tests;
+declare(strict_types=1);
 
+namespace Epigra\Tests\Unit;
+
+use Epigra\Rules\TcKimlikNo;
 use Epigra\Tests\TestCase;
-use Epigra\TcKimlik;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Lang;
+use Illuminate\Support\Facades\Validator;
+use PHPUnit\Framework\Attributes\DataProvider;
 
-class ValidatorTest extends TestCase {
-	public function test_verify_missing_tc_identification_number() {
-		$number = 0000;
-		$check = TcKimlik::verify($number);
+class ValidatorTest extends TestCase
+{
+	public static function rules(): array
+	{
+		return [
+			'string rule' => ['tckimlik'],
+			'rule object' => [new TcKimlikNo()],
+		];
+	}
 
-		$validator = \Validator::make(['tcno' => $number], [
-			'tcno' 	 => 'required|tckimlik'
-		]);
+	#[DataProvider('rules')]
+	public function test_passes_for_valid_number(mixed $rule): void
+	{
+		$validator = Validator::make(['tcno' => '19090909018'], ['tcno' => ['required', $rule]]);
+
+		$this->assertTrue($validator->passes());
+	}
+
+	#[DataProvider('rules')]
+	public function test_fails_with_default_message(mixed $rule): void
+	{
+		$validator = Validator::make(['tcno' => '10774881050'], ['tcno' => ['required', $rule]]);
 
 		$this->assertTrue($validator->fails());
+		$this->assertSame(TcKimlikNo::MESSAGE, $validator->errors()->first('tcno'));
 	}
 
-	public function test_verify_bad_tc_identification_number() {
-		$number = 00000000000;
-		$check = TcKimlik::verify($number);
+	#[DataProvider('rules')]
+	public function test_translation_replaces_default_message(mixed $rule): void
+	{
+		Lang::addLines(['validation.tckimlik' => ':attribute geçerli değil.'], 'en');
 
-		$validator = \Validator::make(['tcno' => $number], [
-			'tcno' 	 => 'required|tckimlik'
-		]);
+		$validator = Validator::make(['tcno' => '10774881050'], ['tcno' => ['required', $rule]]);
 
-		$this->assertTrue($validator->fails());
-	}
-
-	public function test_verify_bad_tc_identification_number_regex_match() {
-		$number = 10000000001;
-		$check = TcKimlik::verify($number);
-
-		$validator = \Validator::make(['tcno' => $number], [
-			'tcno' 	 => 'required|tckimlik'
-		]);
-
-		$this->assertTrue($validator->fails());
-	}
-
-	public function test_verify_good_tc_identification_regex_match() {
-		$number = 10774881040;
-		$check = TcKimlik::verify($number);
-
-		$validator = \Validator::make(['tcno' => $number], [
-			'tcno' 	 => 'required|tckimlik'
-		]);
-
-		$this->assertFalse($validator->fails());
-	}
-
-	public function test_verify_env_tc_identification_number() {
-		$number = $this->TCIdentificationNumber;
-		$check = TcKimlik::verify($number);
-
-		$validator = \Validator::make(['tcno' => $number], [
-			'tcno' 	 => 'required|tckimlik'
-		]);
-
-		$this->assertFalse($validator->fails());
+		$this->assertSame('tcno geçerli değil.', $validator->errors()->first('tcno'));
 	}
 }

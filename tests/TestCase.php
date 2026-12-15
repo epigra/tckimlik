@@ -1,42 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Epigra\Tests;
+
+use Epigra\TCKimlikServiceProvider;
 use Orchestra\Testbench\TestCase as OrchestraTestCase;
-class TestCase extends OrchestraTestCase {
 
-	protected $TCIdentificationNumber;
-	protected $FirstName;
-	protected $LastName;
-	protected $BirthYear;
-
-	protected function getPackageProviders($app)
+abstract class TestCase extends OrchestraTestCase
+{
+	protected function getPackageProviders($app): array
 	{
-	    return [
-	    	\Epigra\TCKimlikServiceProvider::class,
-	    ];
-	}
-
-	protected function getPackageAliases($app)
-	{
-	    return [
-	        'TcKimlik' => \Epigra\TcKimlik::class,
-	    ];
-	}
-
-	protected function setUp(): void {
-		parent::setUp();
-
-		$this->TCIdentificationNumber = env('TC_IDENTIFICATION_NUMBER');
-		$this->FirstName = env('FIRST_NAME');
-		$this->LastName = env('LAST_NAME');
-		$this->BirthYear = env('BIRTH_YEAR');
-	}
-
-	protected function generateFakeTCIdentificationNumer() {
-		$pass = "";
-		while(strlen($pass) !== 11) {
-			$pass .= rand(1, 9);
-		}
-		return substr($pass, 0, 11);
+		return [TCKimlikServiceProvider::class];
 	}
 }

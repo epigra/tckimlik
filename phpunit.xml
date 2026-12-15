@@ -16,9 +16,5 @@
     </source>
     <php>
         <env name="APP_ENV" value="testing"/>
-        <env name="TC_IDENTIFICATION_NUMBER" value="10774881040"/>
-        <env name="BIRTH_YEAR" value="1996"/>
-        <env name="FIRST_NAME" value="musa"/>
-        <env name="LAST_NAME" value="kurt"/>
     </php>
 </phpunit>

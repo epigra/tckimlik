@@ -1,7 +1,6 @@
 {
 	"name": "epigra/tckimlik",
-	"abandoned": true,
-	"description": "TC Kimlik Numarası Kontrolü ve Doğrulaması",
+	"description": "TC Kimlik Numarası Kontrolü (Validation of Turkish Identification Number)",
 	"keywords": ["tc kimlik", "tckn", "tc", "kimlik", "doğrulama", "laravel", "form", "validation"],
 	"homepage": "https://github.com/epigra/tckimlik",
 	"license": "MIT",
@@ -16,11 +15,17 @@
 		}
 	],
 	"require": {
-		"ext-intl": "*"
+		"php": "^8.2"
 	},
 	"require-dev": {
-		"orchestra/testbench": "^11.0",
-		"phpunit/phpunit": "^13.0"
+		"orchestra/testbench": "^10.0 || ^11.0",
+		"phpunit/phpunit": "^11.5 || ^12.5 || ^13.0"
+	},
+	"suggest": {
+		"illuminate/validation": "To use the tckimlik validation rule and the TcKimlikNo rule object in Laravel 10 or later."
+	},
+	"conflict": {
+		"illuminate/contracts": "<10.0"
 	},
 	"autoload": {
 		"psr-4": {
@@ -30,6 +35,13 @@
 	"autoload-dev": {
 		"psr-4": {
 			"Epigra\\Tests\\": "tests/"
+		}
+	},
+	"extra": {
+		"laravel": {
+			"providers": [
+				"Epigra\\TCKimlikServiceProvider"
+			]
 		}
 	},
 	"scripts": {

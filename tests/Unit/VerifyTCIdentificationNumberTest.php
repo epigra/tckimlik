@@ -1,81 +1,57 @@
 <?php
 
-namespace Epigra\Tests;
+declare(strict_types=1);
 
-use Epigra\Tests\TestCase;
+namespace Epigra\Tests\Unit;
+
 use Epigra\TcKimlik;
-class VerifyTCIdentificationNumberTest extends TestCase {
-	public function test_verify_missing_tc_identification_number() {
-		$number = 0000;
-		$check = TcKimlik::verify($number);
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
 
-		$this->assertFalse($check);
-
-		$check = TcKimlik::verify([
-			'tcno' => $number
-		]);
-
-		$this->assertFalse($check);
+class VerifyTCIdentificationNumberTest extends TestCase
+{
+	#[DataProvider('validNumbers')]
+	public function test_accepts_valid_number(string $number): void
+	{
+		$this->assertTrue(TcKimlik::verify($number));
+		$this->assertTrue(TcKimlik::verify((int) $number));
+		$this->assertTrue(TcKimlik::verify(['tcno' => $number]));
+		$this->assertTrue(TcKimlik::verify([$number]));
 	}
 
-	public function test_verify_bad_tc_identification_number() {
-		$number = 00000000000;
-		$check = TcKimlik::verify($number);
-
-		$this->assertFalse($check);
-
-		$check = TcKimlik::verify([
-			'tcno' => $number
-		]);
-
-		$this->assertFalse($check);
+	public static function validNumbers(): array
+	{
+		return [
+			'positive 10th-digit sum' => ['10774881040'],
+			// 1+0+0+0+0 = 1 and 9+9+9+9 = 36, so 1 * 7 - 36 = -29: the 10th digit is 1, not -9.
+			'negative 10th-digit sum' => ['19090909018'],
+		];
 	}
 
-	public function test_verify_bad_tc_identification_number_regex_match() {
-		$number = 10000000001;
-		$check = TcKimlik::verify($number);
-
-		$this->assertFalse($check);
-
-		$check = TcKimlik::verify([
-			'tcno' => $number
-		]);
-
-		$this->assertFalse($check);
+	#[DataProvider('invalidInputs')]
+	public function test_rejects_invalid_input(mixed $input): void
+	{
+		$this->assertFalse(TcKimlik::verify($input));
 	}
 
-	public function test_verify_good_tc_identification_regex_match() {
-		$number = 10774881040;
-		$check = TcKimlik::verify($number);
-		
-		$this->assertTrue($check);
-
-		$check = TcKimlik::verify([
-			'tcno' => $number
-		]);
-		
-		$this->assertTrue($check);
-	}
-
-	/**
-	 * 1+0+0+0+0 = 1 and 9+9+9+9 = 36, so 1 * 7 - 36 = -29: the 10th digit is 1, not -9.
-	 */
-	public function test_verify_accepts_number_with_negative_tenth_digit_sum() {
-		$this->assertTrue(TcKimlik::verify('19090909018'));
-		$this->assertTrue(TcKimlik::verify(19090909018));
-		$this->assertTrue(TcKimlik::verify(['tcno' => '19090909018']));
-	}
-
-	public function test_verify_env_tc_identification_number() {
-		$number = $this->TCIdentificationNumber;
-		$check = TcKimlik::verify($number);
-		
-		$this->assertTrue($check);
-
-		$check = TcKimlik::verify([
-			'tcno' => $number
-		]);
-		
-		$this->assertTrue($check);
+	public static function invalidInputs(): array
+	{
+		return [
+			'wrong 10th digit' => ['10774881050'],
+			'wrong 11th digit' => ['10774881042'],
+			'leading zero' => ['00000000000'],
+			'odd last digit' => ['10000000001'],
+			'too short' => ['1077488104'],
+			'too long' => ['107748810400'],
+			'letter' => ['1077488104a'],
+			'comma as last character' => ['1077488104,'],
+			'trailing newline' => ["10774881040\n"],
+			'empty string' => [''],
+			'null' => [null],
+			'float' => [10774881040.0],
+			'bool' => [true],
+			'nested array' => [['tcno' => ['10774881040']]],
+			'empty array' => [[]],
+		];
 	}
 }
