@@ -74,6 +74,17 @@ class VerifyTCIdentificationNumberTest extends TestCase {
 	}
 
 	/**
+	 * 1+0+0+0+0 = 1 and 9+9+9+9 = 36, so 1 * 7 - 36 = -29: the 10th digit is 1, not -9.
+	 *
+	 *@group Unit
+	 **/
+	public function test_verify_accepts_number_with_negative_tenth_digit_sum() {
+		$this->assertTrue(TcKimlik::verify('19090909018'));
+		$this->assertTrue(TcKimlik::verify(19090909018));
+		$this->assertTrue(TcKimlik::verify(['tcno' => '19090909018']));
+	}
+
+	/**
 	 *
 	 *@group Unit
 	 **/

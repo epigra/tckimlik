@@ -20,7 +20,7 @@ class TcKimlik
             $tcno = $input[$inputKeys[0]];
         }
 
-        if (!preg_match('/^[1-9]{1}[0-9]{9}[0,2,4,6,8]{1}$/', $tcno)) {
+        if (!preg_match('/^[1-9][0-9]{9}[02468]$/', $tcno)) {
             return false;
         }
 
@@ -30,7 +30,8 @@ class TcKimlik
 
         $odd = $tcno[0] + $tcno[2] + $tcno[4] + $tcno[6] + $tcno[8];
         $even = $tcno[1] + $tcno[3] + $tcno[5] + $tcno[7];
-        $digit10 = ($odd * 7 - $even) % 10;
+        // PHP's % keeps the sign of the dividend, so bring a negative result into 0-9.
+        $digit10 = (($odd * 7 - $even) % 10 + 10) % 10;
         $total = ($odd + $even + $tcno[9]) % 10;
 
         if ($digit10 != $tcno[9] ||  $total != $tcno[10]) {
